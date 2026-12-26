@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#04193f" />
+  <title>AH Moving — মেইন অ্যাডমিন প্যানেল</title>
+  <link rel="icon" type="image/png" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI2IiBmaWxsPSIjMDQxOTNmIi8+PHBhdGggZD0iTTI0IDU4IEw2MCAyNiBMOTYgNTggVjk0IEgyNCBaIiBmaWxsPSIjMGEyZDZiIiBzdHJva2U9IiNmZmNmMTIiIHN0cm9rZS13aWR0aD0iNSIvPjxyZWN0IHg9IjQ2IiB5PSI1NCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2ZmY2YxMiIvPjx0ZXh0IHg9IjYwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmNmMTIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iOTAwIj5BSCBNT1ZJTkc8L3RleHQ+PC9zdmc+" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --navy: #04193f;
+      --navy-2: #0a2d6b;
+      --gold: #ffcf12;
+      --gold-soft: #fff6d6;
+      --dark-red: #8b0000;
+      --dark-red-2: #5c0000;
+      --dark-red-border: #ff4d4d;
+      --bg: #eef3fb;
+      --card: #ffffff;
+      --border: #d7e2f2;
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #021433;
+      font-family: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* 5-SECOND 3D LIGHT-GREEN & GOLDEN PROGRESS SPLASH SCREEN */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at center, #143624 0%, #071936 68%, #021026 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-ring-wrap {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .splash-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+    .splash-circle-bg {
+      fill: rgba(255, 215, 64, 0.08);
+      stroke: rgba(190, 242, 100, 0.28);
+      stroke-width: 11;
+    }
+    .splash-circle-progress {
+      fill: none;
+      stroke: url(#goldGreenGrad);
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 716.28;
+      stroke-dashoffset: 716.28;
+      filter: drop-shadow(0 0 14px rgba(255, 217, 61, 0.9));
+      transition: stroke-dashoffset 0.08s linear;
+    }
+    .splash-inner-3d {
+      width: 206px;
+      height: 206px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 24%, #fef9c3 0%, #fde047 26%, #eab308 58%, #86efac 88%, #22c55e 100%);
+      border: 4px solid #fffbeb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      box-shadow:
+        0 14px 34px rgba(250, 204, 21, 0.55),
+        0 0 42px rgba(134, 239, 172, 0.45),
+        inset 0 -10px 18px rgba(4, 25, 63, 0.35),
+        inset 0 8px 14px rgba(255, 255, 255, 0.85);
+      animation: admin3dPulse 1.3s ease-in-out infinite;
+    }
+    @keyframes admin3dPulse {
+      0%, 100% { transform: scale(1) perspective(600px) rotateX(0deg); }
+      50% { transform: scale(1.04) perspective(600px) rotateX(4deg); }
+    }
+    .splash-title {
+      color: #04193f;
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.22;
+      margin: 0;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.85), 0 4px 10px rgba(133, 77, 14, 0.45);
+    }
+    .splash-sec {
+      color: #064e3b;
+      font-size: 13.5px;
+      font-weight: 900;
+      margin-top: 8px;
+      background: rgba(255,255,255,0.55);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .splash-caption {
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.88), rgba(113, 63, 18, 0.88));
+      border: 1.5px solid #fde047;
+      color: #fef08a;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 7px 18px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    /* ADMIN LOGIN GATE */
+    #authScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 8000;
+      background: radial-gradient(circle at top, #13315c 0%, #021433 65%);
+      overflow-y: auto;
+      padding: 20px 14px 40px;
+      align-items: center;
+      justify-content: center;
+    }
+    #authScreen.active { display: flex; }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+      border: 3px solid var(--gold);
+      border-radius: 24px;
+      padding: 22px 18px;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.55);
+    }
+    .auth-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .auth-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      border: 2.5px solid var(--gold);
+      background: var(--navy);
+      overflow: hidden;
+      margin-bottom: 8px;
+      box-shadow: 0 8px 18px rgba(4,25,63,0.25);
+    }
+    .auth-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .auth-title { margin: 0; font-size: 21px; font-weight: 900; color: var(--navy); }
+    .auth-sub { margin: 3px 0 0; font-size: 12.5px; color: var(--muted); font-weight: 700; }
+    .auth-field {
+      margin-bottom: 11px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .auth-field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+    .auth-field input {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 13.5px;
+      background: #fff;
+      outline: none;
+    }
+    .auth-field.filled {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%);
+      border-color: var(--dark-red-border);
+    }
+    .auth-field.filled label { color: #fff; }
+    .auth-submit-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 16px;
+      border: 1.5px solid var(--dark-red-border);
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(139,0,0,0.35);
+    }
+    .auth-note {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* MAIN SHELL */
+    .app-shell {
+      width: 100%;
+      max-width: 1180px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0,0,0,0.45);
+    }
+    .admin-header {
+      background: linear-gradient(135deg, #021433 0%, #092a66 100%);
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 3px solid var(--gold);
+      border-radius: 0 0 22px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-logo {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--navy); color: var(--gold); border: 2px solid var(--gold);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
+    }
+    .hdr-logo img { width: 100%; height: 100%; object-fit: cover; }
+    .hdr-title { margin: 0; font-size: 20px; font-weight: 900; color: #fff; }
+    .hdr-sub { margin: 2px 0 0; font-size: 12px; color: var(--gold); font-weight: 700; }
+    .hdr-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-select {
+      background: #04193f; color: var(--gold); border: 1.5px solid var(--gold);
+      border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 12.5px; font-weight: 800;
+    }
+    .sync-badge {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,207,18,0.55);
+      color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .dot.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .btn-gold {
+      background: var(--gold); color: #021433; border: 0; border-radius: 10px;
+      padding: 8px 13px; font-family: inherit; font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    .btn-navy {
+      background: linear-gradient(90deg, #04193f 0%, #0b3275 100%); color: var(--gold);
+      border: 0; border-radius: 10px; padding: 9px 14px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-outline {
+      background: #fff; color: var(--navy); border: 1.5px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .btn-back {
+      background: var(--dark-red); color: #fff; border: 1.5px solid var(--dark-red-border);
+      border-radius: 10px; padding: 7px 14px; font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    }
+    .btn-live {
+      background: #15803d; color: #fff; border: 0; border-radius: 10px;
+      padding: 8px 13px; font-family: inherit; font-size: 12.5px; font-weight: 800;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+
+    .container { padding: 14px 16px 36px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+    .view-screen { display: none; flex-direction: column; gap: 14px; }
+    .view-screen.active { display: flex; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-top: 4px solid var(--navy);
+      border-radius: 18px;
+      padding: 15px 16px;
+      box-shadow: 0 6px 18px rgba(4,25,63,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .stat-card:hover { transform: translateY(-2px); border-color: var(--navy-2); }
+    .stat-card.gold-top { border-top-color: var(--gold); }
+    .stat-card.is-dark-red {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%) !important;
+      border-color: var(--dark-red-border) !important;
+      color: #fff !important;
+    }
+    .stat-card.is-dark-red .stat-label,
+    .stat-card.is-dark-red .stat-val,
+    .stat-card.is-dark-red .stat-hint { color: #fff !important; }
+    .stat-label { font-size: 13px; color: var(--muted); font-weight: 800; }
+    .stat-val { font-size: 28px; font-weight: 900; color: var(--navy); line-height: 1.1; margin-top: 2px; }
+    .stat-hint { font-size: 11px; color: var(--navy-2); font-weight: 700; margin-top: 5px; }
+    .stat-ico {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: var(--gold-soft); border: 1.5px solid var(--gold);
+      display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+    }
+
+    .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      border: 1.5px solid var(--border); background: #fff; color: var(--navy);
+      border-radius: 12px; padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 800;
+      cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.is-dark-red {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%) !important;
+      color: #fff !important; border-color: var(--dark-red-border) !important;
+    }
+
+    .subscreen-bar {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%);
+      color: #fff; border-radius: 16px; padding: 12px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      border: 1.5px solid var(--dark-red-border);
+    }
+    .subscreen-title { margin: 0; font-size: 17px; font-weight: 900; color: #fff; }
+    .subscreen-sub { margin: 2px 0 0; font-size: 12px; color: #fecaca; }
+
+    .card {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 18px;
+      padding: 15px 16px; box-shadow: 0 6px 18px rgba(4,25,63,0.05);
+    }
+    .card-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { margin: 0; font-size: 16px; font-weight: 900; color: var(--navy); }
+    .card-sub-rule {
+      font-size: 12px; color: var(--muted); margin: -6px 0 12px;
+      background: #f1f5f9; padding: 7px 11px; border-radius: 10px; border-left: 3px solid var(--navy);
+    }
+    .card-sub-rule.gold-rule { border-left-color: var(--gold); background: #fffbea; }
+
+    .input, .textarea, .select {
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 11px;
+      padding: 9px 12px; font-family: inherit; font-size: 13.5px; background: #fff; outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus { border-color: var(--navy); }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+    .user-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 10px; }
+    .user-item {
+      background: #f8fafc; border: 1.5px solid var(--border); border-radius: 15px;
+      padding: 12px; display: flex; align-items: flex-start; gap: 11px; cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .user-item:hover { border-color: var(--dark-red); background: #fff5f5; transform: translateY(-2px); }
+    .u-avatar {
+      width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold);
+      background: var(--navy); color: var(--gold); display: grid; place-items: center;
+      font-weight: 900; font-size: 17px; overflow: hidden; flex-shrink: 0;
+    }
+    .u-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .u-info { min-width: 0; flex: 1; }
+    .u-name { margin: 0; font-size: 14.5px; font-weight: 900; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .u-meta { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; margin-top: 5px; }
+    .badge.basic { background: #e0f2fe; color: #075985; }
+    .badge.partner { background: var(--gold-soft); color: #854d0e; border: 1px solid var(--gold); }
+    .badge.subadmin { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+    .badge.approved { background: var(--ok-bg); color: var(--ok); }
+    .badge.running { background: var(--warn-bg); color: var(--warn); }
+    .badge.pending { background: #e2e8f0; color: #334155; }
+
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 4px; background: #dcfce7; color: #15803d;
+      border: 1px solid #86efac; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 4px;
+    }
+    .live-dot-mini { width: 6px; height: 6px; border-radius: 50%; background: #16a34a; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .payment-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 10px 0 14px; }
+    .pay-choice {
+      border: 2px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer;
+      background: #f8fafc; display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--navy);
+    }
+    .pay-choice.active {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%);
+      color: #fff; border-color: var(--dark-red-border);
+    }
+
+    .detail-list { display: flex; flex-direction: column; gap: 8px; }
+    .detail-row { background: #f8fafc; border: 1px solid var(--border); border-radius: 11px; padding: 9px 12px; font-size: 13px; }
+    .detail-row strong { color: var(--navy); display: block; font-size: 11.5px; }
+    .doc-highlight { background: #fffbeb; border: 1.5px solid #fcd34d; }
+
+    .live-map-card { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px; padding: 10px; margin-bottom: 10px; }
+    #liveMapContainer { width: 100%; height: 230px; border-radius: 10px; border: 1px solid #cbd5e1; z-index: 1; }
+
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(2,20,51,0.78);
+      z-index: 100; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+      background: #fff; border: 2.5px solid var(--gold); border-radius: 22px; padding: 18px;
+    }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-close { width: 34px; height: 34px; border-radius: 50%; border: 0; background: #e2e8f0; color: var(--navy); font-size: 18px; font-weight: 900; cursor: pointer; }
+    .profile-hero {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #04193f 0%, #0a2d6b 100%);
+      color: #fff; border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .profile-pic {
+      width: 70px; height: 70px; border-radius: 50%; border: 3px solid var(--gold);
+      background: #fff; color: var(--navy); display: grid; place-items: center; font-size: 24px; font-weight: 900; overflow: hidden; flex-shrink: 0;
+    }
+    .profile-pic img { width: 100%; height: 100%; object-fit: cover; }
+
+    .bottom-bar {
+      position: sticky; bottom: 0; z-index: 45;
+      background: linear-gradient(135deg, #021433 0%, #092a66 100%);
+      border-top: 2.5px solid var(--gold); padding: 10px 14px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px;
+    }
+    .btn-bottom {
+      background: linear-gradient(135deg, var(--dark-red) 0%, var(--dark-red-2) 100%);
+      color: #fff; border: 1.5px solid var(--dark-red-border); border-radius: 14px;
+      padding: 10px 14px; font-family: inherit; font-size: 13.5px; font-weight: 900; cursor: pointer;
+    }
+    .empty-state { text-align: center; color: var(--muted); padding: 24px 12px; font-size: 13.5px; font-weight: 700; }
+    .toast {
+      position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--dark-red); color: #fff; border: 1.5px solid var(--dark-red-border);
+      padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      opacity: 0; pointer-events: none; transition: all 0.25s ease; z-index: 150;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    html[dir="rtl"] .stat-card, html[dir="rtl"] .subscreen-bar, html[dir="rtl"] .card { text-align: right; }
+  </style>
+</head>
+<body>
+  <!-- 5-SECOND 3D LIGHT-GREEN & GOLDEN PROGRESS SPLASH -->
+  <div id="splashScreen" role="status" aria-live="polite">
+    <div class="splash-ring-wrap">
+      <svg class="splash-svg" viewBox="0 0 256 256">
+        <defs>
+          <linearGradient id="goldGreenGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="50%" stop-color="#facc15" />
+            <stop offset="100%" stop-color="#4ade80" />
+          </linearGradient>
+        </defs>
+        <circle class="splash-circle-bg" cx="128" cy="128" r="114"></circle>
+        <circle id="splashProgressRing" class="splash-circle-progress" cx="128" cy="128" r="114"></circle>
+      </svg>
+      <div class="splash-inner-3d">
+        <h2 class="splash-title">ওয়েলকাম<br/>অ্যাডমিন</h2>
+        <div id="splashCountdown" class="splash-sec">5 seconds...</div>
+      </div>
+    </div>
+    <div class="splash-caption">AH Moving 3D Admin Security Loading...</div>
+  </div>
+
+  <!-- ADMIN GMAIL & PASSWORD GATE -->
+  <div id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI2IiBmaWxsPSIjMDQxOTNmIi8+PHBhdGggZD0iTTI0IDU4IEw2MCAyNiBMOTYgNTggVjk0IEgyNCBaIiBmaWxsPSIjMGEyZDZiIiBzdHJva2U9IiNmZmNmMTIiIHN0cm9rZS13aWR0aD0iNSIvPjxyZWN0IHg9IjQ2IiB5PSI1NCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2ZmY2YxMiIvPjx0ZXh0IHg9IjYwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmNmMTIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iOTAwIj5BSCBNT1ZJTkc8L3RleHQ+PC9zdmc+" alt="AH Moving" /></div>
+        <h2 class="auth-title">AH Moving — মেইন অ্যাডমিন লগইন</h2>
+        <p class="auth-sub">প্রবেশ করতে অনুমোদিত জিমেইল ও পাসওয়ার্ড দিন</p>
+      </div>
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" autocomplete="off">
+        <div class="auth-field" id="wrap-adminEmail">
+          <label for="adminEmail">জিমেইল (Gmail)</label>
+          <input id="adminEmail" type="email" placeholder="movingadmin@gmail.com" oninput="markAuthField('adminEmail')" required />
+        </div>
+        <div class="auth-field" id="wrap-adminPass">
+          <label for="adminPass">পাসওয়ার্ড (Password)</label>
+          <input id="adminPass" type="password" placeholder="পাসওয়ার্ড লিখুন" oninput="markAuthField('adminPass')" required />
+        </div>
+        <button class="auth-submit-btn" type="submit">অ্যাডমিন প্যানেলে প্রবেশ করুন →</button>
+        <div class="auth-note">ডিফল্ট সিকিউরিটি: movingadmin@gmail.com • সেটিংস থেকে নতুন জিমেইল ও পাসওয়ার্ড আপডেট করা যাবে।</div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <div class="app-shell">
+    <header class="admin-header">
+      <div class="hdr-left">
+        <div class="hdr-logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIj48cmVjdCB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjI2IiBmaWxsPSIjMDQxOTNmIi8+PHBhdGggZD0iTTI0IDU4IEw2MCAyNiBMOTYgNTggVjk0IEgyNCBaIiBmaWxsPSIjMGEyZDZiIiBzdHJva2U9IiNmZmNmMTIiIHN0cm9rZS13aWR0aD0iNSIvPjxyZWN0IHg9IjQ2IiB5PSI1NCIgd2lkdGg9IjI4IiBoZWlnaHQ9IjIyIiByeD0iNCIgZmlsbD0iI2ZmY2YxMiIvPjx0ZXh0IHg9IjYwIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmNmMTIiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iOTAwIj5BSCBNT1ZJTkc8L3RleHQ+PC9zdmc+" alt="AH Moving" /></div>
+        <div>
+          <h1 class="hdr-title">AH Moving — মেইন অ্যাডমিন প্যানেল</h1>
+          <p class="hdr-sub" id="activeAdminSub">লগইন: -</p>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="bn">বাংলা (BN)</option>
+          <option value="en">English (EN)</option>
+          <option value="ar">العربية (AR)</option>
+        </select>
+        <div class="sync-badge">
+          <span id="syncDot" class="dot"></span>
+          <span id="syncText">Firebase লাইভ সিঙ্ক চালু</span>
+        </div>
+        <button class="btn-gold" type="button" onclick="refreshAll()">↻ রিফ্রেশ</button>
+        <button class="btn-back" type="button" onclick="logoutAdmin()">লগআউট</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HOME DASHBOARD -->
+      <div id="homeDashboard" class="view-screen active">
+        <section class="stats-grid">
+          <button id="statBtn-all" class="stat-card" type="button" onclick="openView('all_users', this)">
+            <div>
+              <div class="stat-label">মোট অ্যাকাউন্ট</div>
+              <div id="statAllAccounts" class="stat-val">0</div>
+              <div class="stat-hint">ইউজার + পার্টনার তালিকা →</div>
+            </div>
+            <div class="stat-ico">👥</div>
+          </button>
+
+          <button id="statBtn-basic" class="stat-card" type="button" onclick="openView('basic_users', this)">
+            <div>
+              <div class="stat-label">বেসিক ইউজার</div>
+              <div id="statBasicUsers" class="stat-val">0</div>
+              <div class="stat-hint">ক্লিক করলে তালিকা দেখুন →</div>
+            </div>
+            <div class="stat-ico">👤</div>
+          </button>
+
+          <button id="statBtn-partner" class="stat-card gold-top" type="button" onclick="openView('partners', this)">
+            <div>
+              <div class="stat-label">সার্ভিস পার্টনার / ড্রাইভার</div>
+              <div id="statPartners" class="stat-val">0</div>
+              <div class="stat-hint">ডিটেইলস ও লাইভ ম্যাপ →</div>
+            </div>
+            <div class="stat-ico">🚚</div>
+          </button>
+
+          <button id="statBtn-subadmin" class="stat-card gold-top" type="button" onclick="openView('sub_admins', this)">
+            <div>
+              <div class="stat-label">সাব-অ্যাডমিন অ্যাকাউন্ট</div>
+              <div id="statSubAdmins" class="stat-val">0</div>
+              <div class="stat-hint">তালিকা ও ডিটেইলস →</div>
+            </div>
+            <div class="stat-ico">🛡️</div>
+          </button>
+
+          <button id="statBtn-notes" class="stat-card" type="button" onclick="openView('notes_hub', this)">
+            <div>
+              <div class="stat-label">জরুরি নোট / মেসেজ</div>
+              <div id="statActiveNotes" class="stat-val">3</div>
+              <div class="stat-hint">বেসিক, পার্টনার ও সাব-অ্যাডমিন →</div>
+            </div>
+            <div class="stat-ico">📝</div>
+          </button>
+
+          <button id="statBtn-settings" class="stat-card gold-top" type="button" onclick="openView('settings_hub', this)">
+            <div>
+              <div class="stat-label">পেমেন্ট ও সিকিউরিটি</div>
+              <div id="statPayMode" class="stat-val" style="font-size:16px;margin-top:6px;">bKash</div>
+              <div class="stat-hint">WhatsApp, গেটওয়ে ও Auth →</div>
+            </div>
+            <div class="stat-ico">⚙️</div>
+          </button>
+        </section>
+
+        <nav class="tabs">
+          <button id="tab-all_users" class="tab-btn" type="button" onclick="openView('all_users', this)">👥 মোট অ্যাকাউন্ট</button>
+          <button id="tab-basic_users" class="tab-btn" type="button" onclick="openView('basic_users', this)">👤 বেসিক ইউজার</button>
+          <button id="tab-partners" class="tab-btn" type="button" onclick="openView('partners', this)">🚚 সার্ভিস পার্টনার</button>
+          <button id="tab-sub_admins" class="tab-btn" type="button" onclick="openView('sub_admins', this)">🛡️ সাব-অ্যাডমিন</button>
+          <button id="tab-notes_hub" class="tab-btn" type="button" onclick="openView('notes_hub', this)">📝 বিশেষ জরুরি নোট</button>
+          <button id="tab-settings_hub" class="tab-btn" type="button" onclick="openView('settings_hub', this)">💳 পেমেন্ট ও WhatsApp</button>
+          <button id="tab-security_hub" class="tab-btn" type="button" onclick="openView('security_hub', this)">🔐 জিমেইল ও পাসওয়ার্ড</button>
+        </nav>
+
+        <div class="card">
+          <div class="card-hdr">
+            <h3 class="card-title">রিয়েল-টাইম কনফিগারেশন স্ট্যাটাস</h3>
+            <span id="currentPayBadge" class="badge approved">পেমেন্ট: বিকাশ</span>
+          </div>
+          <div class="grid-2">
+            <div class="detail-row doc-highlight"><strong>অ্যাক্টিভ WhatsApp নম্বর</strong><span id="dashWhatsapp">সেট করা হয়নি</span></div>
+            <div class="detail-row"><strong>অনুমোদিত জিমেইলসমূহ</strong><span id="dashEmails">movingadmin@gmail.com</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALL USERS VIEW -->
+      <section id="view-all_users" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">👥 মোট রেজিস্ট্রেশনকৃত অ্যাকাউন্ট</h2>
+            <p class="subscreen-sub">সকল ইউজার ও সার্ভিস পার্টনারের রিয়েল-টাইম তালিকা</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+        <div class="card">
+          <div class="search-row"><input id="searchAll" class="input" type="text" placeholder="নাম, ফোন, ইমেইল বা ঠিকানা দিয়ে খুঁজুন..." oninput="renderLists()" /></div>
+          <div id="listAll" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- BASIC USERS VIEW -->
+      <section id="view-basic_users" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">👤 বেসিক ইউজার তালিকা</h2>
+            <p class="subscreen-sub">নামের উপর ক্লিক করলে সম্পূর্ণ ডিটেইলস দেখা যাবে</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+        <div class="card">
+          <div class="search-row"><input id="searchBasic" class="input" type="text" placeholder="বেসিক ইউজার খুঁজুন..." oninput="renderLists()" /></div>
+          <div class="card-sub-rule">মান নিয়ন্ত্রণ (Strict QC): শুধুমাত্র নাম, নম্বর ও পাসওয়ার্ড দিয়ে খোলা বেসিক ইউজার অ্যাকাউন্টগুলো এখানে দেখাবে।</div>
+          <div id="listBasic" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- PARTNERS VIEW -->
+      <section id="view-partners" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">🚚 সার্ভিস পার্টনার / ড্রাইভার তালিকা</h2>
+            <p class="subscreen-sub">নামের উপর ক্লিক করলে সম্পূর্ণ ডিটেইলস ও লাইভ GPS লোকেশন ম্যাপ দেখা যাবে</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+        <div class="card">
+          <div class="search-row"><input id="searchPartner" class="input" type="text" placeholder="পার্টনার/ড্রাইভার, NID বা লাইসেন্স খুঁজুন..." oninput="renderLists()" /></div>
+          <div class="card-sub-rule gold-rule">মান নিয়ন্ত্রণ (Strict QC): গাড়ির লাইসেন্স, গাড়ির নাম্বার ও চেসিস নাম্বারযুক্ত সার্ভিস পার্টনাররা সিরিয়াল (#1, #2, #3...) অনুযায়ী আলাদা তালিকায় থাকবেন।</div>
+          <div id="listPartner" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- SUB-ADMINS VIEW -->
+      <section id="view-sub_admins" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">🛡️ সাব-অ্যাডমিন তালিকা</h2>
+            <p class="subscreen-sub">সকল সাব-অ্যাডমিনের অ্যাকাউন্ট ও ডিটেইলস</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+        <div class="card">
+          <div class="search-row"><input id="searchSubAdmin" class="input" type="text" placeholder="সাব-অ্যাডমিনের নাম, ফোন বা জিমেইল খুঁজুন..." oninput="renderLists()" /></div>
+          <div id="listSubAdmin" class="user-list"></div>
+        </div>
+      </section>
+
+      <!-- TARGETED URGENT NOTES HUB -->
+      <section id="view-notes_hub" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">📝 বিশেষ জরুরি নোট / মেসেজ সেন্টার</h2>
+            <p class="subscreen-sub">বেসিক ইউজার, সার্ভিস পার্টনার ও সাব-অ্যাডমিনদের জন্য আলাদা আলাদা রিয়েল-টাইম নোট</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">👤 বেসিক ইউজারদের জন্য নোট</h3>
+            <div class="card-sub-rule">ইউজার প্যানেলের বেসিক ইউজাররা সাথে সাথে দেখতে পাবেন</div>
+            <input id="noteBasicTitle" class="input" type="text" placeholder="শিরোনাম" style="margin-bottom:8px;" />
+            <textarea id="noteBasicBody" class="textarea" rows="3" placeholder="বেসিক ইউজারদের জন্য জরুরি মেসেজ লিখুন..."></textarea>
+            <button class="btn-navy" style="margin-top:8px;" type="button" onclick="saveRoleNote('basic')">📤 বেসিক ইউজারদের পাঠান</button>
+            <div class="detail-row doc-highlight" style="margin-top:10px;" id="previewNoteBasic">লোড হচ্ছে...</div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🚚 সার্ভিস পার্টনারদের জন্য নোট</h3>
+            <div class="card-sub-rule gold-rule">পার্টনার ও ড্রাইভার ভিউতে রিয়েল-টাইমে সিঙ্ক হবে</div>
+            <input id="notePartnerTitle" class="input" type="text" placeholder="শিরোনাম" style="margin-bottom:8px;" />
+            <textarea id="notePartnerBody" class="textarea" rows="3" placeholder="সার্ভিস পার্টনারদের জন্য জরুরি মেসেজ লিখুন..."></textarea>
+            <button class="btn-navy" style="margin-top:8px;" type="button" onclick="saveRoleNote('partner')">📤 পার্টনারদের পাঠান</button>
+            <div class="detail-row doc-highlight" style="margin-top:10px;" id="previewNotePartner">লোড হচ্ছে...</div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🛡️ সাব-অ্যাডমিনদের জন্য নোট</h3>
+            <div class="card-sub-rule">সাব-অ্যাডমিন প্যানেলের অ্যাডমিন মেসেজ মোডালে সাথে সাথে যাবে</div>
+            <input id="noteSubTitle" class="input" type="text" placeholder="শিরোনাম" style="margin-bottom:8px;" />
+            <textarea id="noteSubBody" class="textarea" rows="3" placeholder="সাব-অ্যাডমিনদের জন্য জরুরি মেসেজ লিখুন..."></textarea>
+            <button class="btn-navy" style="margin-top:8px;" type="button" onclick="saveRoleNote('sub_admin')">📤 সাব-অ্যাডমিনদের পাঠান</button>
+            <div class="detail-row doc-highlight" style="margin-top:10px;" id="previewNoteSubAdmin">লোড হচ্ছে...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYMENT & WHATSAPP SETTINGS -->
+      <section id="view-settings_hub" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">💳 পেমেন্ট গেটওয়ে ও WhatsApp সেটিংস</h2>
+            <p class="subscreen-sub">বিকাশ, নগদ, রকেট বা অটোমেটিক পেমেন্ট গেটওয়ে নির্বাচন ও WhatsApp নম্বর আপডেট</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">১. পেমেন্ট মাধ্যম সিলেক্ট করুন</h3>
+          <div class="payment-options" id="paymentOptions">
+            <div class="pay-choice active" data-pay="bkash" onclick="selectPaymentMode('bkash')">📱 বিকাশ (bKash)</div>
+            <div class="pay-choice" data-pay="nagad" onclick="selectPaymentMode('nagad')">🟠 নগদ (Nagad)</div>
+            <div class="pay-choice" data-pay="rocket" onclick="selectPaymentMode('rocket')">🟣 রকেট (Rocket)</div>
+            <div class="pay-choice" data-pay="auto_gateway" onclick="selectPaymentMode('auto_gateway')">⚡ অটোমেটিক গেটওয়ে</div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label style="font-size:12.5px;font-weight:800;color:var(--navy);display:block;margin-bottom:4px;">পেমেন্ট নম্বর / মার্চেন্ট আইডি</label>
+              <input id="paymentNumber" class="input" type="text" placeholder="01XXXXXXXXX বা Gateway Key Ref" />
+            </div>
+            <div>
+              <label style="font-size:12.5px;font-weight:800;color:var(--navy);display:block;margin-bottom:4px;">হোয়াটসঅ্যাপ (WhatsApp) নম্বর</label>
+              <input id="whatsappNumber" class="input" type="tel" placeholder="01XXXXXXXXX" />
+            </div>
+          </div>
+          <button class="btn-navy" style="margin-top:12px;" type="button" onclick="savePaymentAndWhatsapp()">💾 রিয়েল-টাইমে সেভ করুন</button>
+        </div>
+      </section>
+
+      <!-- SECURITY: ADD GMAIL & CHANGE PASSWORD -->
+      <section id="view-security_hub" class="view-screen">
+        <div class="subscreen-bar">
+          <div>
+            <h2 class="subscreen-title">🔐 অ্যাডমিন জিমেইল যোগ ও পাসওয়ার্ড পরিবর্তন</h2>
+            <p class="subscreen-sub">নতুন অনুমোদিত জিমেইল যুক্ত করুন এবং লগইন পাসওয়ার্ড আপডেট করুন</p>
+          </div>
+          <button class="btn-back" type="button" onclick="goHome()">← ড্যাশবোর্ডে ফিরুন</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 class="card-title">✉️ নতুন জিমেইল যোগ করুন</h3>
+            <div class="search-row">
+              <input id="newAdminEmail" class="input" type="email" placeholder="newadmin@gmail.com" />
+              <button class="btn-navy" type="button" onclick="addAdminEmail()">যোগ করুন</button>
+            </div>
+            <div id="adminEmailList" class="detail-list"></div>
+          </div>
+
+          <div class="card">
+            <h3 class="card-title">🔑 পাসওয়ার্ড পরিবর্তন করুন</h3>
+            <div class="detail-list">
+              <input id="secOldPass" class="input" type="password" placeholder="বর্তমান পাসওয়ার্ড" />
+              <input id="secNewPass" class="input" type="password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)" />
+              <input id="secConfirmPass" class="input" type="password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন" />
+              <button class="btn-navy" type="button" onclick="changeAdminPassword()">পাসওয়ার্ড আপডেট করুন</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <button class="btn-bottom" type="button" onclick="openView('notes_hub')">📝 জরুরি নোট</button>
+      <button class="btn-bottom" type="button" onclick="openView('settings_hub')">💳 পেমেন্ট ও WhatsApp</button>
+      <button class="btn-bottom" type="button" onclick="openView('security_hub')">🔐 জিমেইল ও পাসওয়ার্ড</button>
+    </footer>
+  </div>
+
+  <!-- PROFILE & LIVE MAP MODAL -->
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <h3 style="margin:0;color:var(--navy);font-size:17px;">সম্পূর্ণ প্রোফাইল ও লাইভ লোকেশন</h3>
+        <button class="modal-close" type="button" onclick="closeProfileModal()">×</button>
+      </div>
+      <div id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const FIREBASE_DB_URL = "https://ahmoving-39703-default-rtdb.firebaseio.com";
+    const AUTH_KEY = "ah_main_admin_auth_v1";
+    const SESSION_KEY = "ah_main_admin_session_v1";
+    const DEFAULT_ADMIN_EMAIL = "movingadmin@gmail.com";
+    const DEFAULT_ADMIN_PASS = "admin1234";
+
+    let db = null;
+    try {
+      firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+      db = firebase.database();
+    } catch (e) {}
+
+    let usersMap = {}, registrationsMap = {}, partnersMap = {}, driversMap = {}, subAdminsMap = {};
+    let roleNotes = { basic: null, partner: null, sub_admin: null };
+    let settingsData = { paymentMode: "bkash", paymentNumber: "", whatsapp: "" };
+    let adminAuthData = { emails: [DEFAULT_ADMIN_EMAIL], password: DEFAULT_ADMIN_PASS };
+    let selectedPayMode = "bkash";
+    let liveMap = null, liveMarker = null, currentModalKey = null;
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2400);
+    }
+    function escapeHtml(s) {
+      return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function formatTime(ts) {
+      if (!ts) return "উল্লেখ নেই";
+      try { return new Date(Number(ts)).toLocaleString("bn-BD"); } catch (e) { return String(ts); }
+    }
+
+    function runSplash(cb) {
+      const splash = document.getElementById("splashScreen");
+      const ring = document.getElementById("splashProgressRing");
+      const cd = document.getElementById("splashCountdown");
+      const circ = 2 * Math.PI * 114;
+      splash.classList.remove("hidden");
+      ring.style.strokeDashoffset = String(circ);
+      const total = 5000, start = Date.now();
+      const iv = setInterval(() => {
+        const p = Math.min((Date.now() - start) / total, 1);
+        ring.style.strokeDashoffset = String(circ * (1 - p));
+        const rem = Math.max(0, Math.ceil((total - (Date.now() - start)) / 1000));
+        cd.textContent = rem > 0 ? `${rem} seconds...` : "Opening...";
+        if (p >= 1) {
+          clearInterval(iv);
+          splash.classList.add("hidden");
+          if (cb) cb();
+        }
+      }, 60);
+    }
+
+    function markAuthField(id) {
+      const inp = document.getElementById(id);
+      const wrap = document.getElementById("wrap-" + id);
+      if (inp && wrap) wrap.classList.toggle("filled", inp.value.trim().length > 0);
+    }
+
+    function getAdminAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (!raw) return { emails: [DEFAULT_ADMIN_EMAIL], password: DEFAULT_ADMIN_PASS };
+        const parsed = JSON.parse(raw);
+        const emails = Array.isArray(parsed.emails) && parsed.emails.length ? parsed.emails : [DEFAULT_ADMIN_EMAIL];
+        return { emails, password: parsed.password || DEFAULT_ADMIN_PASS };
+      } catch (e) {
+        return { emails: [DEFAULT_ADMIN_EMAIL], password: DEFAULT_ADMIN_PASS };
+      }
+    }
+
+    async function syncAdminAuthToFirebase(authObj) {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authObj));
+      try {
+        if (db) await db.ref("admin_security/auth").set({ emails: authObj.emails, password: authObj.password, updatedAt: Date.now() });
+        else await fetch(`${FIREBASE_DB_URL}/admin_security/auth.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ emails: authObj.emails, password: authObj.password, updatedAt: Date.now() }) });
+      } catch (e) {}
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("adminPass").value;
+      const auth = getAdminAuth();
+      const allowed = (auth.emails || []).map(x => String(x).toLowerCase());
+      if (!allowed.includes(email) || String(pass) !== String(auth.password)) {
+        toast("❌ ভুল জিমেইল বা পাসওয়ার্ড!");
+        return;
+      }
+      const sess = { email, loggedInAt: Date.now() };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      document.getElementById("authScreen").classList.remove("active");
+      document.getElementById("activeAdminSub").textContent = "লগইন: " + email;
+      toast("✅ ওয়েলকাম অ্যাডমিন!");
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById("adminEmail").value = "";
+      document.getElementById("adminPass").value = "";
+      markAuthField("adminEmail");
+      markAuthField("adminPass");
+      document.getElementById("authScreen").classList.add("active");
+    }
+
+    function openView(viewName, btnEl) {
+      document.querySelectorAll(".stat-card, .tab-btn").forEach(el => el.classList.remove("is-dark-red"));
+      if (btnEl) btnEl.classList.add("is-dark-red");
+      document.querySelectorAll(".view-screen").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function goHome() {
+      document.querySelectorAll(".view-screen").forEach(v => v.classList.remove("active"));
+      document.getElementById("homeDashboard").classList.add("active");
+      document.querySelectorAll(".stat-card, .tab-btn").forEach(el => el.classList.remove("is-dark-red"));
+    }
+
+    function getGps(u) {
+      if (!u || typeof u !== "object") return null;
+      if (u.gps && u.gps.lat != null && u.gps.lng != null) return { lat: Number(u.gps.lat), lng: Number(u.gps.lng) };
+      if (u.location && typeof u.location === "object" && u.location.lat != null && u.location.lng != null) return { lat: Number(u.location.lat), lng: Number(u.location.lng) };
+      if (u.lat != null && u.lng != null) return { lat: Number(u.lat), lng: Number(u.lng) };
+      return null;
+    }
+
+    function pickDeepString(obj, keys, depth = 0) {
+      if (!obj || typeof obj !== "object" || depth > 4) return "";
+      const keySet = new Set(keys.map(k => k.toLowerCase()));
+      for (const [k, v] of Object.entries(obj)) {
+        if (keySet.has(k.toLowerCase()) && v !== null && v !== undefined && typeof v !== "object") {
+          const s = String(v).trim();
+          if (s && !["false", "null", "undefined", "none", "n/a", "-"].includes(s.toLowerCase())) return s;
+        }
+      }
+      for (const [k, v] of Object.entries(obj)) {
+        if (v && typeof v === "object") {
+          const found = pickDeepString(v, keys, depth + 1);
+          if (found) return found;
+        }
+      }
+      return "";
+    }
+
+    function extractPartnerDocs(u) {
+      const vehicleLicense = pickDeepString(u, [
+        "vehicleLicense", "vehicle_license", "vehicleLicenseNo", "carLicense", "car_license",
+        "gariLicense", "gari_license", "truckLicense", "fitnessLicense", "fitness_no"
+      ]);
+      const vehicleNumber = pickDeepString(u, [
+        "vehicleNumber", "vehicle_number", "plateNumber", "plate_no", "carNumber", "car_no",
+        "gariNumber", "regNo", "regNumber", "registrationNumber", "registration_no", "truckNumber"
+      ]);
+      const chassisNumber = pickDeepString(u, [
+        "chassisNumber", "chassis_number", "chassisNo", "chassis_no", "chassis", "vin", "vinNumber", "engineNumber", "engine_no"
+      ]);
+      const drivingLicense = pickDeepString(u, [
+        "drivingLicense", "driving_license", "drivingLicenseNo", "dlNumber", "dlNo", "driverLicense"
+      ]);
+      const nid = pickDeepString(u, [
+        "nid", "nidNumber", "nid_number", "nidNo", "nationalId", "national_id"
+      ]);
+      const vehicleType = pickDeepString(u, [
+        "vehicleType", "vehicle_type", "truckType", "carType", "gariType", "serviceType"
+      ]);
+      return { vehicleLicense, vehicleNumber, chassisNumber, drivingLicense, nid, vehicleType };
+    }
+
+    function hasStrictPartnerCredential(u, source) {
+      if (["partners", "drivers", "service_partners"].includes(source)) return true;
+      if (!u || typeof u !== "object") return false;
+      const docs = extractPartnerDocs(u);
+      if (docs.vehicleLicense || docs.vehicleNumber || docs.chassisNumber || docs.drivingLicense) return true;
+      if (u.isPartner === true || u.isDriver === true || u.isServicePartner === true) return true;
+      const roleStr = String(
+        u.role || u.accountType || u.account_type || u.userType || u.user_type || u.plan || u.type || ""
+      ).toLowerCase();
+      if (["partner", "driver", "service_partner", "service partner", "পার্টনার", "ড্রাইভার"].some(k => roleStr.includes(k))) {
+        return true;
+      }
+      // Deep scan for non-empty chassis / vehicle / license fields
+      const scan = (val, path = "", d = 0) => {
+        if (!val || d > 4) return false;
+        const p = path.toLowerCase();
+        if (typeof val !== "object") {
+          const s = String(val).trim();
+          if (!s || ["false", "null", "undefined", "0", "-"].includes(s.toLowerCase())) return false;
+          if (["chassis", "vehicle_license", "vehiclelicense", "plate", "gari_no", "gari_number", "driving_license", "drivinglicense"].some(h => p.includes(h))) {
+            return true;
+          }
+          return false;
+        }
+        if (Array.isArray(val)) return val.some((x, i) => scan(x, `${p}[${i}]`, d + 1));
+        return Object.entries(val).some(([k, v]) => scan(v, `${p}.${k}`, d + 1));
+      };
+      return scan(u, "root", 0);
+    }
+
+    function normalizePhoneKey(val) {
+      return String(val || "").replace(/\D/g, "");
+    }
+
+    function buildAccounts() {
+      const map = new Map();
+      const partnerPhoneSet = new Set();
+      const partnerIdSet = new Set();
+
+      // First pass: collect explicit partner/driver records so they can never be downgraded to basic
+      const seedPartner = (id, data, source) => {
+        if (!data || typeof data !== "object") return;
+        if (hasStrictPartnerCredential(data, source)) {
+          const pk = normalizePhoneKey(data.phone || id);
+          if (pk) partnerPhoneSet.add(pk);
+          if (id) partnerIdSet.add(String(id));
+        }
+      };
+      Object.entries(partnersMap || {}).forEach(([id, d]) => seedPartner(id, d, "partners"));
+      Object.entries(driversMap || {}).forEach(([id, d]) => seedPartner(id, d, "drivers"));
+      Object.entries(usersMap || {}).forEach(([id, d]) => seedPartner(id, d, "users"));
+      Object.entries(registrationsMap || {}).forEach(([id, d]) => seedPartner(id, d, "registrations"));
+
+      const put = (id, data, source) => {
+        if (!data || typeof data !== "object") return;
+        const pk = normalizePhoneKey(data.phone || id);
+        const key = pk || String(id);
+        const prev = map.get(key) || {};
+        const docsPrev = prev._docs || {};
+        const docsCurr = extractPartnerDocs(data);
+        const mergedDocs = {
+          vehicleLicense: docsPrev.vehicleLicense || docsCurr.vehicleLicense || "",
+          vehicleNumber: docsPrev.vehicleNumber || docsCurr.vehicleNumber || "",
+          chassisNumber: docsPrev.chassisNumber || docsCurr.chassisNumber || "",
+          drivingLicense: docsPrev.drivingLicense || docsCurr.drivingLicense || "",
+          nid: docsPrev.nid || docsCurr.nid || "",
+          vehicleType: docsPrev.vehicleType || docsCurr.vehicleType || ""
+        };
+        const partnerFlag = Boolean(
+          prev._isPartner ||
+          hasStrictPartnerCredential(data, source) ||
+          (pk && partnerPhoneSet.has(pk)) ||
+          partnerIdSet.has(String(id))
+        );
+        map.set(key, {
+          ...prev,
+          ...data,
+          id: prev.id || id,
+          _phoneKey: pk,
+          _docs: mergedDocs,
+          _isPartner: partnerFlag,
+          _sortTs: Number(data.updatedAt || data.createdAt || prev._sortTs || 0)
+        });
+      };
+
+      Object.entries(registrationsMap || {}).forEach(([id, d]) => put(id, d, "registrations"));
+      Object.entries(usersMap || {}).forEach(([id, d]) => put(id, d, "users"));
+      Object.entries(partnersMap || {}).forEach(([id, d]) => put(id, d, "partners"));
+      Object.entries(driversMap || {}).forEach(([id, d]) => put(id, d, "drivers"));
+
+      const all = Array.from(map.values()).sort((a, b) => (a._sortTs - b._sortTs) || String(a.id).localeCompare(String(b.id)));
+      // Strict QC separation: partners have strict partner credentials; basics do NOT
+      const partners = all.filter(u => u._isPartner);
+      const basics = all.filter(u => !u._isPartner);
+
+      const subAdmins = Object.entries(subAdminsMap || {})
+        .map(([id, d]) => ({ id, ...(d || {}) }))
+        .sort((a, b) => Number(a.createdAt || 0) - Number(b.createdAt || 0));
+
+      return { all, basics, partners, subAdmins };
+    }
+
+    function renderLists() {
+      const { all, basics, partners, subAdmins } = buildAccounts();
+      document.getElementById("statAllAccounts").textContent = all.length;
+      document.getElementById("statBasicUsers").textContent = basics.length;
+      document.getElementById("statPartners").textContent = partners.length;
+      document.getElementById("statSubAdmins").textContent = subAdmins.length;
+
+      const qAll = (document.getElementById("searchAll").value || "").toLowerCase();
+      const qBasic = (document.getElementById("searchBasic").value || "").toLowerCase();
+      const qPartner = (document.getElementById("searchPartner").value || "").toLowerCase();
+      const qSub = (document.getElementById("searchSubAdmin").value || "").toLowerCase();
+
+      const match = (u, q) => {
+        if (!q) return true;
+        const d = u._docs || {};
+        return [
+          u.name, u.phone, u.email, u.address, u.id,
+          d.vehicleLicense, d.vehicleNumber, d.chassisNumber, d.drivingLicense, d.nid, d.vehicleType
+        ].some(v => String(v || "").toLowerCase().includes(q));
+      };
+
+      const drawUsers = (list, elId, kind) => {
+        const el = document.getElementById(elId);
+        if (!list.length) { el.innerHTML = `<div class="empty-state">কোনো রেকর্ড পাওয়া যায়নি।</div>`; return; }
+        el.innerHTML = list.map((u, idx) => {
+          const serial = idx + 1;
+          const gps = getGps(u);
+          const name = escapeHtml(u.name || "নাম নেই");
+          const phone = escapeHtml(u.phone || u.id || "");
+          const isPartnerMode = kind === "partner" || (kind === "user" && u._isPartner);
+          const badgeCls = kind === "subadmin" ? "subadmin" : (isPartnerMode ? "partner" : "basic");
+          const badgeTxt = kind === "subadmin" ? "সাব-অ্যাডমিন" : (isPartnerMode ? "সার্ভিস পার্টনার" : "বেসিক ইউজার");
+          const d = u._docs || {};
+
+          const partnerSerialMeta = isPartnerMode ? `
+            <div class="u-meta" style="color:#854d0e;font-weight:800;">
+              #${serial} • লাইসেন্স: ${escapeHtml(d.vehicleLicense || d.drivingLicense || "নেই")} • গাড়ি: ${escapeHtml(d.vehicleNumber || "নেই")} • চেসিস: ${escapeHtml(d.chassisNumber || "নেই")}
+            </div>
+          ` : `
+            <div class="u-meta">#${serial} • 📍 ${escapeHtml(u.address || u.email || "নাম, নম্বর ও পাসওয়ার্ড অ্যাকাউন্ট")}</div>
+          `;
+
+          return `
+            <div class="user-item" onclick="openAccountModal('${kind}','${escapeHtml(u.id)}')">
+              <div class="u-avatar">${name.slice(0,2).toUpperCase()}</div>
+              <div class="u-info">
+                <p class="u-name">${serial}. ${name}</p>
+                <div class="u-meta">📞 ${phone}</div>
+                ${partnerSerialMeta}
+                <span class="badge ${badgeCls}">${badgeTxt}</span>
+                ${gps ? `<span class="live-pill"><span class="live-dot-mini"></span>GPS</span>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+      };
+
+      drawUsers(all.filter(u => match(u, qAll)), "listAll", "user");
+      drawUsers(basics.filter(u => match(u, qBasic)), "listBasic", "basic");
+      drawUsers(partners.filter(u => match(u, qPartner)), "listPartner", "partner");
+      drawUsers(subAdmins.filter(u => match(u, qSub)), "listSubAdmin", "subadmin");
+    }
+
+    function openAccountModal(kind, id) {
+      const { all, subAdmins } = buildAccounts();
+      const u = kind === "subadmin" ? subAdmins.find(x => String(x.id) === String(id)) : all.find(x => String(x.id) === String(id));
+      if (!u) return;
+      currentModalKey = `${kind}:${id}`;
+      if (liveMap) { try { liveMap.remove(); } catch (e) {} liveMap = null; }
+      const gps = getGps(u);
+      const mapHtml = gps ? `
+        <div class="live-map-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="color:#15803d;">🟢 লাইভ GPS লোকেশন</strong>
+            <span style="font-size:11.5px;">${gps.lat.toFixed(5)}, ${gps.lng.toFixed(5)}</span>
+          </div>
+          <div id="liveMapContainer"></div>
+          <div style="margin-top:8px;">
+            <a class="btn-live" href="https://www.google.com/maps?q=${gps.lat},${gps.lng}" target="_blank">🗺️ Google Maps-এ খুলুন ↗</a>
+          </div>
+        </div>
+      ` : "";
+      const d = u._docs || {};
+      const partnerDocsHtml = (kind === "partner" || u._isPartner) ? `
+        <div class="detail-row doc-highlight"><strong>গাড়ির লাইসেন্স (Vehicle License)</strong>${escapeHtml(d.vehicleLicense || "দেওয়া হয়নি")}</div>
+        <div class="detail-row doc-highlight"><strong>গাড়ির নাম্বার (Vehicle Number)</strong>${escapeHtml(d.vehicleNumber || "দেওয়া হয়নি")}</div>
+        <div class="detail-row doc-highlight"><strong>চেসিস নাম্বার (Chassis Number)</strong>${escapeHtml(d.chassisNumber || "দেওয়া হয়নি")}</div>
+        <div class="detail-row doc-highlight"><strong>ড্রাইভিং লাইসেন্স / NID</strong>${escapeHtml(d.drivingLicense || d.nid || "দেওয়া হয়নি")}</div>
+      ` : "";
+      const rows = partnerDocsHtml + Object.entries(u).filter(([k]) => !["_isPartner","_docs","_phoneKey","_sortTs"].includes(k)).map(([k, v]) =>
+        `<div class="detail-row"><strong>${escapeHtml(k)}</strong>${escapeHtml(typeof v === "object" ? JSON.stringify(v) : v)}</div>`
+      ).join("");
+      document.getElementById("profileModalBody").innerHTML = `
+        <div class="profile-hero">
+          <div class="profile-pic">${escapeHtml((u.name || "AH").slice(0,2))}</div>
+          <div>
+            <div style="font-size:18px;font-weight:900;">${escapeHtml(u.name || "নাম নেই")}</div>
+            <div style="font-size:13px;color:var(--gold);font-weight:700;">📞 ${escapeHtml(u.phone || u.id || "")}</div>
+          </div>
+        </div>
+        ${mapHtml}
+        <div class="detail-list">${rows}</div>
+      `;
+      document.getElementById("profileModal").classList.add("show");
+      if (gps && typeof L !== "undefined") {
+        setTimeout(() => {
+          liveMap = L.map("liveMapContainer").setView([gps.lat, gps.lng], 15);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OSM" }).addTo(liveMap);
+          liveMarker = L.marker([gps.lat, gps.lng]).addTo(liveMap).bindPopup(escapeHtml(u.name || "")).openPopup();
+          liveMap.invalidateSize();
+        }, 80);
+      }
+    }
+    function closeProfileModal() {
+      currentModalKey = null;
+      if (liveMap) { try { liveMap.remove(); } catch (e) {} liveMap = null; }
+      document.getElementById("profileModal").classList.remove("show");
+    }
+
+    async function saveRoleNote(role) {
+      const idMap = { basic: ["noteBasicTitle", "noteBasicBody"], partner: ["notePartnerTitle", "notePartnerBody"], sub_admin: ["noteSubTitle", "noteSubBody"] };
+      const [tId, bId] = idMap[role];
+      const title = document.getElementById(tId).value.trim() || "মেইন অ্যাডমিনের জরুরি নোট";
+      const body = document.getElementById(bId).value.trim();
+      if (!body) { toast("নোটের লেখা দিন।"); return; }
+      const payload = { title, body, targetRole: role, sentBy: "Main Admin", updatedAt: Date.now() };
+      try {
+        if (role === "basic") {
+          if (db) await db.ref("role_notes/basic").set(payload);
+          else await fetch(`${FIREBASE_DB_URL}/role_notes/basic.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        } else if (role === "partner") {
+          const ops = [db ? db.ref("role_notes/partner").set(payload) : null, db ? db.ref("partner_notes/latest").set(payload) : null].filter(Boolean);
+          if (ops.length) await Promise.all(ops);
+          else await Promise.all([
+            fetch(`${FIREBASE_DB_URL}/role_notes/partner.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+            fetch(`${FIREBASE_DB_URL}/partner_notes/latest.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+          ]);
+        } else {
+          const msgId = "ADM-" + Date.now();
+          const ops = [
+            db ? db.ref("role_notes/sub_admin").set(payload) : null,
+            db ? db.ref("admin_messages/" + msgId).set({ ...payload, id: msgId }) : null
+          ].filter(Boolean);
+          if (ops.length) await Promise.all(ops);
+          else await Promise.all([
+            fetch(`${FIREBASE_DB_URL}/role_notes/sub_admin.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+            fetch(`${FIREBASE_DB_URL}/admin_messages/${msgId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, id: msgId }) })
+          ]);
+        }
+        document.getElementById(tId).value = "";
+        document.getElementById(bId).value = "";
+        toast("✅ নোট সাথে সাথে সিঙ্ক হয়েছে!");
+      } catch (e) { toast("❌ নোট পাঠাতে সমস্যা হয়েছে।"); }
+    }
+
+    function renderRoleNotes() {
+      const renderBox = (id, data, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (!data || !data.body) { el.innerHTML = `<strong>${label}</strong>এখনো কোনো নোট সেট করা হয়নি।`; return; }
+        el.innerHTML = `<strong>${label}: ${escapeHtml(data.title || "")}</strong>${escapeHtml(data.body)}<div style="font-size:11px;color:var(--muted);margin-top:4px;">${formatTime(data.updatedAt)}</div>`;
+      };
+      renderBox("previewNoteBasic", roleNotes.basic, "বেসিক ইউজার নোট");
+      renderBox("previewNotePartner", roleNotes.partner, "পার্টনার নোট");
+      renderBox("previewNoteSubAdmin", roleNotes.sub_admin, "সাব-অ্যাডমিন নোট");
+    }
+
+    function selectPaymentMode(mode) {
+      selectedPayMode = mode;
+      document.querySelectorAll(".pay-choice").forEach(el => el.classList.toggle("active", el.dataset.pay === mode));
+    }
+
+    async function savePaymentAndWhatsapp() {
+      const paymentNumber = document.getElementById("paymentNumber").value.trim();
+      const whatsapp = document.getElementById("whatsappNumber").value.trim();
+      const payload = { paymentMode: selectedPayMode, paymentNumber, whatsapp, updatedAt: Date.now() };
+      try {
+        if (db) await db.ref("platform_settings").set(payload);
+        else await fetch(`${FIREBASE_DB_URL}/platform_settings.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        toast("✅ পেমেন্ট মাধ্যম ও WhatsApp সেভ হয়েছে!");
+      } catch (e) { toast("❌ সেভ করতে সমস্যা হয়েছে।"); }
+    }
+
+    function renderSettings() {
+      const mode = settingsData.paymentMode || "bkash";
+      selectPaymentMode(mode);
+      const labelMap = { bkash: "বিকাশ (bKash)", nagad: "নগদ (Nagad)", rocket: "রকেট (Rocket)", auto_gateway: "অটোমেটিক গেটওয়ে" };
+      document.getElementById("statPayMode").textContent = mode === "auto_gateway" ? "Auto GW" : mode.toUpperCase();
+      document.getElementById("currentPayBadge").textContent = "পেমেন্ট: " + (labelMap[mode] || mode);
+      document.getElementById("dashWhatsapp").textContent = settingsData.whatsapp || "সেট করা হয়নি";
+      if (document.activeElement !== document.getElementById("paymentNumber")) document.getElementById("paymentNumber").value = settingsData.paymentNumber || "";
+      if (document.activeElement !== document.getElementById("whatsappNumber")) document.getElementById("whatsappNumber").value = settingsData.whatsapp || "";
+    }
+
+    function renderAdminEmails() {
+      const auth = getAdminAuth();
+      document.getElementById("dashEmails").textContent = auth.emails.join(", ");
+      const box = document.getElementById("adminEmailList");
+      box.innerHTML = auth.emails.map((em, idx) => `
+        <div class="detail-row" style="display:flex;justify-content:space-between;align-items:center;">
+          <span>✉️ <strong>${escapeHtml(em)}</strong></span>
+          ${auth.emails.length > 1 ? `<button class="btn-outline" type="button" onclick="removeAdminEmail(${idx})">মুছুন</button>` : ""}
+        </div>
+      `).join("");
+    }
+    async function addAdminEmail() {
+      const val = document.getElementById("newAdminEmail").value.trim().toLowerCase();
+      if (!val || !val.includes("@")) { toast("সঠিক জিমেইল দিন।"); return; }
+      const auth = getAdminAuth();
+      if (!auth.emails.includes(val)) auth.emails.push(val);
+      await syncAdminAuthToFirebase(auth);
+      document.getElementById("newAdminEmail").value = "";
+      renderAdminEmails();
+      toast("✅ নতুন জিমেইল যুক্ত হয়েছে!");
+    }
+    async function removeAdminEmail(idx) {
+      const auth = getAdminAuth();
+      if (auth.emails.length <= 1) return;
+      auth.emails.splice(idx, 1);
+      await syncAdminAuthToFirebase(auth);
+      renderAdminEmails();
+      toast("জিমেইল সরানো হয়েছে।");
+    }
+    async function changeAdminPassword() {
+      const oldP = document.getElementById("secOldPass").value;
+      const newP = document.getElementById("secNewPass").value;
+      const confP = document.getElementById("secConfirmPass").value;
+      const auth = getAdminAuth();
+      if (String(oldP) !== String(auth.password)) { toast("❌ বর্তমান পাসওয়ার্ড মিলেনি!"); return; }
+      if (!newP || newP.length < 4) { toast("নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের দিন।"); return; }
+      if (newP !== confP) { toast("❌ নতুন পাসওয়ার্ড মিলেনি!"); return; }
+      auth.password = newP;
+      await syncAdminAuthToFirebase(auth);
+      document.getElementById("secOldPass").value = "";
+      document.getElementById("secNewPass").value = "";
+      document.getElementById("secConfirmPass").value = "";
+      toast("✅ পাসওয়ার্ড আপডেট হয়েছে!");
+    }
+
+    function setLanguage(lang) {
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    }
+
+    function initListeners() {
+      if (!db) { refreshAll(); setInterval(refreshAll, 3000); return; }
+      db.ref(".info/connected").on("value", snap => {
+        const on = !!snap.val();
+        document.getElementById("syncDot").classList.toggle("offline", !on);
+        document.getElementById("syncText").textContent = on ? "Firebase লাইভ সিঙ্ক চালু" : "অফলাইন";
+      });
+      db.ref("users").on("value", snap => { usersMap = snap.val() || {}; renderLists(); });
+      db.ref("registrations").on("value", snap => { registrationsMap = snap.val() || {}; renderLists(); });
+      db.ref("partners").on("value", snap => { partnersMap = snap.val() || {}; renderLists(); if (currentModalKey) { const [k, id] = currentModalKey.split(":"); openAccountModal(k, id); } });
+      db.ref("drivers").on("value", snap => { driversMap = snap.val() || {}; renderLists(); if (currentModalKey) { const [k, id] = currentModalKey.split(":"); openAccountModal(k, id); } });
+      db.ref("sub_admins").on("value", snap => { subAdminsMap = snap.val() || {}; renderLists(); });
+      db.ref("role_notes").on("value", snap => {
+        const v = snap.val() || {};
+        roleNotes = { basic: v.basic || null, partner: v.partner || null, sub_admin: v.sub_admin || null };
+        renderRoleNotes();
+      });
+      db.ref("platform_settings").on("value", snap => {
+        settingsData = { paymentMode: "bkash", paymentNumber: "", whatsapp: "", ...(snap.val() || {}) };
+        renderSettings();
+      });
+      db.ref("admin_security/auth").on("value", snap => {
+        const v = snap.val();
+        if (v && Array.isArray(v.emails) && v.password) {
+          localStorage.setItem(AUTH_KEY, JSON.stringify({ emails: v.emails, password: v.password }));
+          renderAdminEmails();
+        }
+      });
+    }
+
+    async function refreshAll() {
+      try {
+        const paths = ["users", "registrations", "partners", "drivers", "sub_admins", "role_notes", "platform_settings", "admin_security/auth"];
+        const res = await Promise.all(paths.map(p => fetch(`${FIREBASE_DB_URL}/${p}.json?t=${Date.now()}`, { cache: "no-store" })));
+        const vals = await Promise.all(res.map(r => r.ok ? r.json() : null));
+        usersMap = vals[0] || {};
+        registrationsMap = vals[1] || {};
+        partnersMap = vals[2] || {};
+        driversMap = vals[3] || {};
+        subAdminsMap = vals[4] || {};
+        const rn = vals[5] || {};
+        roleNotes = { basic: rn.basic || null, partner: rn.partner || null, sub_admin: rn.sub_admin || null };
+        settingsData = { paymentMode: "bkash", paymentNumber: "", whatsapp: "", ...(vals[6] || {}) };
+        if (vals[7] && Array.isArray(vals[7].emails) && vals[7].password) {
+          localStorage.setItem(AUTH_KEY, JSON.stringify({ emails: vals[7].emails, password: vals[7].password }));
+        }
+        renderLists();
+        renderRoleNotes();
+        renderSettings();
+        renderAdminEmails();
+      } catch (e) {}
+    }
+
+    // Boot sequence
+    renderAdminEmails();
+    renderSettings();
+    renderRoleNotes();
+    initListeners();
+    runSplash(() => {
+      try {
+        const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        const auth = getAdminAuth();
+        if (sess && sess.email && (auth.emails || []).map(x => x.toLowerCase()).includes(String(sess.email).toLowerCase())) {
+          document.getElementById("activeAdminSub").textContent = "লগইন: " + sess.email;
+        } else {
+          document.getElementById("authScreen").classList.add("active");
+        }
+      } catch (e) {
+        document.getElementById("authScreen").classList.add("active");
+      }
+    });
+  </script>
+</body>
+</html>
